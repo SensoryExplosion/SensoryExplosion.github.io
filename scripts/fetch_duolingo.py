@@ -1,3 +1,4 @@
+from zoneinfo import ZoneInfo
 import os
 import json
 import requests
@@ -10,17 +11,6 @@ if JWT.lower().startswith("bearer "):
     JWT = JWT[7:].strip()
 if not JWT or JWT.count(".") != 2 or any(c.isspace() for c in JWT):
     raise SystemExit("DUOLINGO_JWT missing or malformed. Check the Actions secret.")
-
-def check_response(r):
-    if r.status_code in (401, 403):
-        raise SystemExit(f"Duolingo denied the username request (HTTP {r.status_code}). JSON unchanged.")
-    r.raise_for_status()
-
-
-HEADERS = {
-    "Authorization": f"Bearer {JWT}",
-    "User-Agent": "Mozilla/5.0 (compatible; personal-site-stats/1.0)",
-}
 
 XP_THRESHOLDS = [
     0, 60, 120, 200, 350, 500, 750, 1000, 1500, 2000,
@@ -42,28 +32,52 @@ def xp_to_level(xp):
     return min(level, 25)
 
 def fetch_user():
-    r = requests.get(
-        f"https://www.duolingo.com/2017-06-30/users?username={USERNAME}",
-        headers=HEADERS,
-        timeout=10,
-    )
-    check_response(r)
-    user = r.json()["users"][0]
-    gains = user.get("xpGains")
-    if not isinstance(gains, list) or not gains:
-        import base64
-        import time
-        try:
-            payload = JWT.split(".")[1]
-            claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
-            exp = claims.get("exp")
-            if exp is not None and float(exp) <= time.time():
-                raise SystemExit("JWT expiry timestamp has passed. Update DUOLINGO_JWT. JSON unchanged.")
-            print("JWT expiry timestamp is in the future." if exp is not None else "JWT has no expiry timestamp.")
-        except (ValueError, TypeError, AttributeError):
-            raise SystemExit("Cannot read JWT payload. Check DUOLINGO_JWT. JSON unchanged.")
-        raise SystemExit("Username response lacks usable xpGains. Check session access and API fields. JSON unchanged.")
-    return user
+    base = "https://www.duolingo.com/2017-06-30/users"
+    end = datetime.now(ZoneInfo("Europe/Budapest")).date()
+    start = end - timedelta(days=14)
+    for mode, auth in [
+        ("cookie", {"cookies": {"jwt_token": JWT}}),
+        ("bearer", {"headers": {"Authorization": f"Bearer {JWT}"}}),
+    ]:
+        def get(url, params, label):
+            r = requests.get(url, params=params, timeout=15, allow_redirects=False, **auth)
+            print(f"{mode} {label}: HTTP {r.status_code}", flush=True)
+            if r.status_code == 200:
+                return r.json()
+            if r.status_code == 429 or r.status_code >= 500:
+                r.raise_for_status()
+            return {}
+
+        users = get(base, {"username": USERNAME}, "profile").get("users", [])
+        if not users:
+            continue
+        user = users[0]
+        uid = int(user["id"])
+        if uid != 419967464327669:
+            raise SystemExit("Unexpected Duolingo account. JSON unchanged.")
+        gains = user.get("xpGains")
+        if isinstance(gains, list) and gains:
+            print("Using profile xpGains.")
+            return user
+
+        data = get(f"{base}/{uid}/xp_summaries",
+                   {"startDate": start.isoformat(), "endDate": end.isoformat()},
+                   "daily summaries")
+        rows = data.get("summaries") or []
+        daily = {}
+        for row in rows:
+            day = datetime.fromtimestamp(row["date"], timezone.utc).date()
+            if (int(row["userId"]) != uid or day in daily or
+                    type(row["gainedXp"]) is not int or row["gainedXp"] < 0):
+                raise SystemExit("Invalid daily summaries. JSON unchanged.")
+            daily[day] = row
+        if all(start + timedelta(days=i) in daily for i in range(15)):
+            print("Using 15 daily summaries.")
+            user["xpGains"] = [{"time": row["date"], "xp": row["gainedXp"]}
+                               for day, row in daily.items() if start <= day <= end]
+            return user
+    raise SystemExit("Neither authentication method returned usable XP history. JSON unchanged.")
+
 
 def build_heatmap(xp_gains):
     daily_xp = defaultdict(int)
@@ -94,13 +108,13 @@ def fetch_stats():
 
     stats = {
         "streak": user.get("streak", 0),
-        "longestStreak": streak_data.get("longestStreak", {}).get("length", 0),
+        "longestStreak": streak_data.get("longestStreak", {}).get("length"),
         "streakStart": streak_data.get("currentStreak", {}).get("startDate"),
         "totalXp": user.get("totalXp", 0),
-        "xpGoal": user.get("xpGoal", 0),
-        "xpGoalMetToday": user.get("xpGoalMetToday", False),
+        "xpGoal": user.get("xpGoal"),
+        "xpGoalMetToday": user.get("xpGoalMetToday"),
         "hasPlus": user.get("hasPlus", False),
-        "weeklyXp": user.get("weeklyXp", 0),
+        "weeklyXp": user.get("weeklyXp"),
         "course": {
             "title": course.get("title", ""),
             "xp": course_xp,
