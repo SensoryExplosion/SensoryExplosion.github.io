@@ -3,7 +3,7 @@ name: Update Duolingo Stats
 on:
   schedule:
     - cron: "0 */6 * * *"  # every 6 hours
-  workflow_dispatch:          # lets you trigger it manually from the Actions tab
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -13,9 +13,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -25,7 +25,22 @@ jobs:
       - name: Fetch Duolingo stats
         env:
           DUOLINGO_JWT: ${{ secrets.DUOLINGO_JWT }}
-        run: python scripts/fetch_duolingo.py
+        run: |
+          for attempt in 1 2 3; do
+            echo "Fetching Duolingo stats (attempt $attempt/3)"
+
+            if python scripts/fetch_duolingo.py; then
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              echo "Fetch failed. Retrying in 60 seconds..."
+              sleep 60
+            fi
+          done
+
+          echo "::error::Failed to fetch Duolingo stats after 3 attempts."
+          exit 1
 
       - name: Commit and push
         run: |
