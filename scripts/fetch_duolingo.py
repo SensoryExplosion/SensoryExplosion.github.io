@@ -5,7 +5,17 @@ from datetime import datetime, timedelta, timezone
 from collections import defaultdict
 
 USERNAME = "Beresalfred"
-JWT = os.environ["DUOLINGO_JWT"]
+JWT = os.getenv("DUOLINGO_JWT", "").strip()
+if JWT.lower().startswith("bearer "):
+    JWT = JWT[7:].strip()
+if not JWT or JWT.count(".") != 2 or any(c.isspace() for c in JWT):
+    raise SystemExit("DUOLINGO_JWT missing or malformed. Check the Actions secret.")
+
+def check_response(r):
+    if r.status_code in (401, 403):
+        raise SystemExit(f"Duolingo denied the username request (HTTP {r.status_code}). JSON unchanged.")
+    r.raise_for_status()
+
 
 HEADERS = {
     "Authorization": f"Bearer {JWT}",
@@ -37,25 +47,22 @@ def fetch_user():
         headers=HEADERS,
         timeout=10,
     )
-    r.raise_for_status()
+    check_response(r)
     user = r.json()["users"][0]
     gains = user.get("xpGains")
     if not isinstance(gains, list) or not gains:
-        print("Username lookup returned no XP history. Trying profile by ID.")
-        r = requests.get(
-            f"https://www.duolingo.com/2017-06-30/users/{int(user['id'])}",
-            headers=HEADERS,
-            timeout=10,
-        )
-        r.raise_for_status()
-        profile = r.json()
-        if str(profile.get("id")) != str(user["id"]):
-            raise RuntimeError("Profile ID missing or mismatched")
-        user = {**user, **profile}
-        gains = profile.get("xpGains")
-        if not isinstance(gains, list) or not gains:
-            state = "missing" if "xpGains" not in profile else "empty or invalid"
-            raise RuntimeError(f"xpGains {state} on profile by ID. Check authentication and API fields. JSON unchanged.")
+        import base64
+        import time
+        try:
+            payload = JWT.split(".")[1]
+            claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+            exp = claims.get("exp")
+            if exp is not None and float(exp) <= time.time():
+                raise SystemExit("JWT expiry timestamp has passed. Update DUOLINGO_JWT. JSON unchanged.")
+            print("JWT expiry timestamp is in the future." if exp is not None else "JWT has no expiry timestamp.")
+        except (ValueError, TypeError, AttributeError):
+            raise SystemExit("Cannot read JWT payload. Check DUOLINGO_JWT. JSON unchanged.")
+        raise SystemExit("Username response lacks usable xpGains. Check session access and API fields. JSON unchanged.")
     return user
 
 def build_heatmap(xp_gains):
