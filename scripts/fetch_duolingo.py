@@ -38,7 +38,25 @@ def fetch_user():
         timeout=10,
     )
     r.raise_for_status()
-    return r.json()["users"][0]
+    user = r.json()["users"][0]
+    gains = user.get("xpGains")
+    if not isinstance(gains, list) or not gains:
+        print("Username lookup returned no XP history. Trying profile by ID.")
+        r = requests.get(
+            f"https://www.duolingo.com/2017-06-30/users/{int(user['id'])}",
+            headers=HEADERS,
+            timeout=10,
+        )
+        r.raise_for_status()
+        profile = r.json()
+        if str(profile.get("id")) != str(user["id"]):
+            raise RuntimeError("Profile ID missing or mismatched")
+        user = {**user, **profile}
+        gains = profile.get("xpGains")
+        if not isinstance(gains, list) or not gains:
+            state = "missing" if "xpGains" not in profile else "empty or invalid"
+            raise RuntimeError(f"xpGains {state} on profile by ID. Check authentication and API fields. JSON unchanged.")
+    return user
 
 def build_heatmap(xp_gains):
     daily_xp = defaultdict(int)
@@ -86,7 +104,7 @@ def fetch_stats():
             "tier": league_tier,
             "name": LEAGUE_NAMES.get(league_tier, "Unknown"),
         },
-        "heatmap": build_heatmap(user.get("xpGains", [])),
+        "heatmap": build_heatmap(user["xpGains"]),
         "updatedAt": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -102,3 +120,4 @@ if __name__ == "__main__":
     print(f"✓ Streak: {stats['streak']} days | XP: {stats['totalXp']:,} | Level: {stats['course']['level']}")
     print(f"✓ League: {stats['league']['name']} | Heatmap days: {len(stats['heatmap'])}")
     print(f"✓ JSON size: {size_kb:.1f} KB")
+
