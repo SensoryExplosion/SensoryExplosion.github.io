@@ -25,6 +25,7 @@
 }
 
 body {
+  container-type: inline-size;
   margin: 0;
   background: var(--bg);
   color: var(--ink);
@@ -458,8 +459,7 @@ main,
 
 .about-section {
   background: var(--about-bg);
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
+  margin-inline: calc(50% - 50cqw);
   overflow: hidden;
   padding-bottom: var(--section-gap);
   padding-top: var(--section-gap);
