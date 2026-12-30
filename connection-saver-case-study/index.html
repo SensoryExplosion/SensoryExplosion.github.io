@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A mobile experience designed to reduce uncertainty during airport connections through personalised guidance, real-time updates and clear next steps."
+    />
+    <meta name="theme-color" content="#fbfcfd" />
+    <meta name="color-scheme" content="light" />
+    <title>Connection Saver</title>
+    <link rel="icon" href="../favicon.svg" />
+    <link rel="stylesheet" href="../eudiw-case-study/styles.css?v=20261220-toc-3" />
+    <script src="../eudiw-case-study/script.js?v=20261220-toc-1" defer></script>
+    <script src="./tilt-shine.js" defer></script>
+    <style>
+      .case-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      @media screen and (width > 54rem) {
+        /* Centre the EUDIW article width without reserving a sidebar. */
+        html[data-display="overlay"] .shell {
+          padding-inline: calc((var(--toc-width) + var(--toc-column-gap)) / 2);
+        }
+      }
+
+      html:not([data-display="overlay"]) .article > p {
+        max-width: 54rem;
+      }
+
+      .workshop {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 25%;
+        gap: var(--article-paragraph-space) clamp(2rem, 4vw, 3.5rem);
+        margin-bottom: var(--article-paragraph-space);
+        max-width: 54rem;
+      }
+
+      .case-deck,
+      .article p {
+        font-size: 1rem;
+        line-height: 1.6;
+        text-wrap: wrap;
+      }
+
+      .workshop p:last-child {
+        margin-bottom: 0;
+      }
+
+      .certificate-slot {
+        display: grid;
+        place-items: center;
+      }
+
+      .certificate {
+        display: block;
+        width: min(68%, 14rem);
+        border-radius: 0.65rem;
+        cursor: zoom-in;
+      }
+
+      tilt-shine {
+        display: block;
+        --radius: 0.65rem;
+        --shine: 0.32;
+      }
+
+      .certificate img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      @media (max-width: 42rem) {
+        .workshop {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      @media (width > 42rem) {
+        /* Only the copy sets the row height. Fit the original portrait inside it. */
+        .certificate-slot {
+          container-type: size;
+        }
+
+        .certificate {
+          width: min(100%, calc(100cqh * 2480 / 3508));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#case-study">Skip to the case study</a>
+
+    <main id="case-study">
+      <header class="case-header">
+        <div class="shell">
+          <a class="back-link" href="../#work">
+            <span aria-hidden="true">←</span>
+            <span>Back to work</span>
+          </a>
+          <h1>Connection Saver</h1>
+          <p class="case-deck">
+            A mobile experience designed to reduce uncertainty during airport connections
+            through personalised guidance, real-time updates and clear next steps.
+          </p>
+          <div class="case-meta">
+            <ul class="case-tags" aria-label="Case study topics">
+              <li>UX/UI Design</li>
+              <li>Aviation</li>
+              <li>Wayfinding</li>
+              <li>Personalisation</li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <div class="shell case-layout">
+        <article class="article">
+          <div class="workshop">
+            <div>
+              <p>
+                The project started at Deloitte Digital’s Product Lab 2026, a full-day workshop exploring
+                the product design process in practice. Working in a team of four designers, we were
+                challenged to design a mobile experience for passengers facing a tight airport connection.
+                Over the course of the day, we took our initial ideas through prototyping and user testing
+                before pitching our solution to Deloitte’s international Product Design team.
+              </p>
+
+              <p>
+                After the workshop, I revisited the brief independently. With more time to explore the
+                problem, I developed my own iteration of the feature, refining both the user experience
+                and visual design.
+              </p>
+            </div>
+
+            <div class="certificate-slot">
+              <a
+                class="certificate"
+                href="./assets/product-lab-2026.jpg"
+                target="_blank"
+                rel="noopener"
+                aria-label="View full-size Product Lab 2026 certificate in a new tab"
+              >
+                <tilt-shine>
+                  <img
+                    src="./assets/product-lab-2026.jpg"
+                    width="2480"
+                    height="3508"
+                    alt="Deloitte Digital Product Lab 2026 certificate awarded to Alfréd Béres for participating in a full-day product design workshop in Budapest, 25 September 2026."
+                  />
+                </tilt-shine>
+              </a>
+            </div>
+          </div>
+
+          <p>
+            Connection Saver helps passengers navigate tight airport connections by bringing the
+            information they need into one place. It combines the airport’s Minimum Connection Time
+            (MCT) with details specific to each passenger’s journey, such as their passport, checked
+            baggage and whether they’re transferring between domestic or international flights.
+          </p>
+
+          <p>
+            Based on this information, it estimates how much time passengers have to reach their next
+            gate, provides personalised step-by-step directions through the airport and keeps them
+            informed about boarding, baggage transfers and changes to their journey.
+          </p>
+
+          <p>
+            If a connection becomes difficult to make, passengers can see whether their flight is
+            being held and explore their options if they miss it. The experience is designed to
+            reduce uncertainty and give passengers a clear sense of what to do next, even when time
+            is limited.
+          </p>
+
+          <figure class="article-figure">
+            <img
+              src="./assets/connection-saver.png"
+              width="2128"
+              height="1070"
+              alt="Four Connection Saver screens showing a tight connection in Oslo, boarding details, checked baggage status and directions from gate D4 to A12."
+            />
+          </figure>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>
