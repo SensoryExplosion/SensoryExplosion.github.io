@@ -9,36 +9,31 @@
     />
     <meta name="theme-color" content="#fbfcfd" />
     <meta name="color-scheme" content="light" />
-    <title>Connection Saver</title>
+    <title>Connection Assistant</title>
     <link rel="icon" href="../favicon.svg" />
     <link rel="stylesheet" href="../eudiw-case-study/styles.css?v=20261220-toc-3" />
     <script src="../eudiw-case-study/script.js?v=20261220-toc-1" defer></script>
     <style>
+      /* The first section heading supplies the space below the project tags. */
+      .case-header {
+        padding-block-end: 0;
+      }
+
       .case-layout {
         grid-template-columns: minmax(0, 1fr);
       }
 
-      @media screen and (width > 54rem) {
-        /* Centre the EUDIW article width without reserving a sidebar. */
-        html[data-display="overlay"] .shell {
-          padding-inline: calc((var(--toc-width) + var(--toc-column-gap)) / 2);
-        }
-      }
-
-      html:not([data-display="overlay"]) .article > p {
-        max-width: 54rem;
+      html[data-display="overlay"] {
+        --shell-max: 54rem;
       }
 
       .article {
         container-type: inline-size;
       }
 
+      .article > p,
       .workshop {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 14rem;
-        align-items: start;
-        gap: var(--article-paragraph-space);
-        margin-bottom: var(--article-paragraph-space);
+        max-inline-size: 54rem;
       }
 
       .case-deck,
@@ -48,55 +43,53 @@
         text-wrap: wrap;
       }
 
-      .workshop p:last-child {
-        margin-bottom: 0;
+      .workshop {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 14rem;
+        column-gap: 2rem;
       }
 
-      .certificate-slot {
-        display: grid;
-        place-items: center;
+      .workshop h2 {
+        grid-column: 1 / -1;
+      }
+
+      .workshop p:last-child {
+        margin-block-end: 0;
       }
 
       .certificate {
         display: block;
-        width: min(68%, 14rem);
-        border-radius: 16px;
+        border-radius: 0.375rem;
         cursor: zoom-in;
       }
 
       .certificate img {
-        display: block;
-        width: 100%;
-        height: auto;
+        inline-size: 100%;
+        block-size: auto;
         border-radius: inherit;
-        outline: 1px solid #dedede;
+        outline: 1px solid var(--color-border-soft);
       }
 
-      @container (width <= 45rem) {
+      @container (width >= 42.5rem) {
+        .certificate {
+          /* Let the paragraphs set the row height and align with the visible text. */
+          contain: size;
+          place-self: stretch end;
+          aspect-ratio: 2480 / 3482;
+          max-inline-size: 100%;
+          margin-block: 0.4375rem 0.3125rem;
+        }
+      }
+
+      @container (width < 42.5rem) {
         .workshop {
           grid-template-columns: minmax(0, 1fr);
         }
-      }
-
-      @container (width > 45rem) {
-        .certificate-slot {
-          /* Let the paragraphs set the row height and trim the line spacing at both edges. */
-          align-self: stretch;
-          margin-block: 0.5rem;
-          position: relative;
-        }
 
         .certificate {
-          position: absolute;
-          /* Align the outer stroke with the full-width figure below. */
-          inset: 0 1px 0 auto;
-          width: auto;
-          aspect-ratio: 2480 / 3482;
-        }
-
-        .certificate img {
-          height: 100%;
-          width: auto;
+          justify-self: center;
+          margin-block-start: var(--article-subsection-space);
+          inline-size: min(75%, 14rem);
         }
       }
     </style>
@@ -111,7 +104,7 @@
             <span aria-hidden="true">←</span>
             <span>Back to work</span>
           </a>
-          <h1>Connection Saver</h1>
+          <h1>Connection Assistant</h1>
           <p class="case-deck">
             A mobile experience designed to reduce uncertainty during airport connections
             through personalised guidance, real-time updates and clear next steps.
@@ -129,7 +122,8 @@
 
       <div class="shell case-layout">
         <article class="article">
-          <div class="workshop">
+          <section class="workshop">
+            <h2>Project background</h2>
             <div>
               <p>
                 The project started at Deloitte Digital’s Product Lab 2026, a full-day workshop exploring
@@ -146,26 +140,25 @@
               </p>
             </div>
 
-            <div class="certificate-slot">
-              <a
-                class="certificate"
-                href="./assets/product-lab-2026.jpg"
-                target="_blank"
-                rel="noopener"
-                aria-label="View full-size Product Lab 2026 certificate in a new tab"
-              >
-                <img
-                  src="./assets/product-lab-2026.jpg"
-                  width="2480"
-                  height="3482"
-                  alt="Deloitte Digital Product Lab 2026 certificate awarded to Alfréd Béres for participating in a full-day product design workshop in Budapest, 25 September 2026."
-                />
-              </a>
-            </div>
-          </div>
+            <a
+              class="certificate"
+              href="./assets/product-lab-2026.jpg"
+              target="_blank"
+              rel="noopener"
+              aria-label="View full-size Product Lab 2026 certificate in a new tab"
+            >
+              <img
+                src="./assets/product-lab-2026.jpg"
+                width="2480"
+                height="3482"
+                alt="Deloitte Digital Product Lab 2026 certificate awarded to Alfréd Béres for participating in a full-day product design workshop in Budapest, 25 September 2026."
+              />
+            </a>
+          </section>
 
+          <h2>How it works</h2>
           <p>
-            Connection Saver helps passengers navigate tight airport connections by bringing the
+            Connection Assistant helps passengers navigate tight airport connections by bringing the
             information they need into one place. It combines the airport’s Minimum Connection Time
             (MCT) with details specific to each passenger’s journey, such as their passport, checked
             baggage and whether they’re transferring between domestic or international flights.
@@ -189,7 +182,7 @@
               src="./assets/connection-saver.png"
               width="2128"
               height="1070"
-              alt="Four Connection Saver screens showing a tight connection in Oslo, boarding details, checked baggage status and directions from gate D4 to A12."
+              alt="Four Connection Assistant screens showing a tight connection in Oslo, boarding details, checked baggage status and directions from gate D4 to A12."
             />
           </figure>
         </article>
