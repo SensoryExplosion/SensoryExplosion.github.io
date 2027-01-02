@@ -5,7 +5,7 @@ import requests
 from datetime import datetime, timedelta, timezone
 from collections import defaultdict
 
-USERNAME = "Beresalfred"
+USERNAME = "itsfredb"
 JWT = os.getenv("DUOLINGO_JWT", "").strip()
 if JWT.lower().startswith("bearer "):
     JWT = JWT[7:].strip()
