@@ -13,7 +13,6 @@
     <link rel="icon" href="../favicon.svg" />
     <link rel="stylesheet" href="../eudiw-case-study/styles.css?v=20261220-toc-3" />
     <script src="../eudiw-case-study/script.js?v=20261220-toc-1" defer></script>
-    <script src="./tilt-shine.js" defer></script>
     <style>
       .case-layout {
         grid-template-columns: minmax(0, 1fr);
@@ -30,12 +29,16 @@
         max-width: 54rem;
       }
 
+      .article {
+        container-type: inline-size;
+      }
+
       .workshop {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 25%;
-        gap: var(--article-paragraph-space) clamp(2rem, 4vw, 3.5rem);
+        grid-template-columns: minmax(0, 1fr) 14rem;
+        align-items: start;
+        gap: var(--article-paragraph-space);
         margin-bottom: var(--article-paragraph-space);
-        max-width: 54rem;
       }
 
       .case-deck,
@@ -57,36 +60,43 @@
       .certificate {
         display: block;
         width: min(68%, 14rem);
-        border-radius: 0.65rem;
+        border-radius: 16px;
         cursor: zoom-in;
-      }
-
-      tilt-shine {
-        display: block;
-        --radius: 0.65rem;
-        --shine: 0.32;
       }
 
       .certificate img {
         display: block;
         width: 100%;
         height: auto;
+        border-radius: inherit;
+        outline: 1px solid #dedede;
       }
 
-      @media (max-width: 42rem) {
+      @container (width <= 45rem) {
         .workshop {
           grid-template-columns: minmax(0, 1fr);
         }
       }
 
-      @media (width > 42rem) {
-        /* Only the copy sets the row height. Fit the original portrait inside it. */
+      @container (width > 45rem) {
         .certificate-slot {
-          container-type: size;
+          /* Let the paragraphs set the row height and trim the line spacing at both edges. */
+          align-self: stretch;
+          margin-block: 0.5rem;
+          position: relative;
         }
 
         .certificate {
-          width: min(100%, calc(100cqh * 2480 / 3508));
+          position: absolute;
+          /* Align the outer stroke with the full-width figure below. */
+          inset: 0 1px 0 auto;
+          width: auto;
+          aspect-ratio: 2480 / 3482;
+        }
+
+        .certificate img {
+          height: 100%;
+          width: auto;
         }
       }
     </style>
@@ -144,14 +154,12 @@
                 rel="noopener"
                 aria-label="View full-size Product Lab 2026 certificate in a new tab"
               >
-                <tilt-shine>
-                  <img
-                    src="./assets/product-lab-2026.jpg"
-                    width="2480"
-                    height="3508"
-                    alt="Deloitte Digital Product Lab 2026 certificate awarded to Alfréd Béres for participating in a full-day product design workshop in Budapest, 25 September 2026."
-                  />
-                </tilt-shine>
+                <img
+                  src="./assets/product-lab-2026.jpg"
+                  width="2480"
+                  height="3482"
+                  alt="Deloitte Digital Product Lab 2026 certificate awarded to Alfréd Béres for participating in a full-day product design workshop in Budapest, 25 September 2026."
+                />
               </a>
             </div>
           </div>
